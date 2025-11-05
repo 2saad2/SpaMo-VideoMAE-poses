@@ -1,0 +1,30 @@
+io:
+  # Dossier contenant les résultats du détecteur (par split)
+  # ex: keypoints/rtmpose_wholebody_detector/{train,dev,test}/*_kpts.npz
+  in_root: /home/nomaco/data/data2/keypoints/rtmpose_wholebody_detector
+  out_root: /home/nomaco/data/data2/keypoints/rtmpose_wholebody_post
+  modes: [train, dev, test]
+  pattern: "*_kpts.npz"
+
+smoothing:
+  # FPS des séquences (Phoenix14T ≈ 25; ou mets la vraie valeur si connue)
+  fps: 25
+  # EMA pour (center_t) et (scale_t) en pixels
+  ema_center_alpha: 0.2
+  ema_scale_alpha: 0.2
+
+oneeuro:
+  # One-Euro (dans l'espace normalisé), modulé par le score:
+  # min_cutoff_effectif = min_cutoff_min + (min_cutoff_max - min_cutoff_min) * score
+  min_cutoff_min: 0.2
+  min_cutoff_max: 1.5
+  beta: 0.0
+  d_cutoff: 1.0
+
+output:
+  # suffixe des fichiers de sortie: FILEID_post.npz (si entrée = FILEID_kpts.npz)
+  suffix: "_post"
+  # sauver aussi la reprojection filtrée (pixels)
+  save_reprojected_px: false
+  # ignorer si le fichier de sortie existe
+  skip_existing: true

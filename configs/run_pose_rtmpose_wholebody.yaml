@@ -1,0 +1,18 @@
+model:
+  # Ta config RTMPose WB (normale, pas "identity")
+  cfg_path: /home/nomaco/saad/SpaMo/configs/mmpose/rtmpose_wb256_identity.py
+  ckpt_path: /home/nomaco/saad/weights/mmpose/rtmpose-m_256x192_coco-wholebody.pth
+  device: cuda:0
+
+io:
+  # Racine des FRAMES ORIGINELLES (Phoenix14T)
+  vid_root: /home/nomaco/data/Datasets/Phoenix14T/features/fullFrame-210x260px
+  # Dossier contenant les .json (et .npz) émis par make_pose_inputs.py
+  pose_inputs_dir: /home/nomaco/data/data2/poses/pose_inputs_Phoenix14T_256x192
+  # Dossier de sortie (keypoints/scores)
+  out_dir: /home/nomaco/data/data2/keypoints/rtmpose_wholebody_detector
+  modes: [train, dev, test]
+
+inference:
+  save_scores: true
+  skip_existing: true

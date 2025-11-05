@@ -1,0 +1,35 @@
+# Où lire les frames
+dataset:
+  ds_name: Phoenix14T
+  anno_root: ./preprocess/Phoenix14T
+  vid_root: /home/nomaco/data/Datasets/Phoenix14T
+  modes: [train, dev, test]
+
+# Où lire les bboxes lissées (sans enlarge) ET où écrire les crops
+io:
+  # Le out_dir est le même que pour la détection
+  out_root: /home/nomaco/data/data2
+  # Dossier où tu as sauvegardé les bboxes lissées (dans ton script: "_smoothed_bbox_{DS}")
+  smoothed_dirname_tpl: "bboxes/bbox_base_{ds}"  # ex: bbox_base_Phoenix14T
+  # Dossier de sortie pour les inputs pose (sera créé)
+  pose_dirname_tpl: "poses/pose_inputs_{ds}_256x192"         # ex: pose_inputs_Phoenix14T
+
+# Hyperparamètres du recadrage + préproc
+crop:
+  input_size: [256, 192]     # [H, W] pour le warp
+  pad_ratio: 0.15            # marge isotrope avant expand-to-aspect
+  border_mode: "replicate"   # "replicate" | "constant"
+  border_value: [0, 0, 0]    # si "constant"
+  reuse_last_on_miss: true   # si bbox manquante: réutiliser la dernière bbox valide
+
+preproc:
+  to_rgb: true
+  to_float: true            # si true, sauvegarde des crops normalisés float CHW
+  scale_01: true             # /255 si to_float
+  mean: [0.485, 0.456, 0.406]
+  std:  [0.229, 0.224, 0.225]
+
+# Format de sauvegarde
+save:
+  # "npz_uint8" (compact) ou "npz_float" (prêt à l'emploi CHW float normalisé)
+  mode: "npz_float"

@@ -1,0 +1,21 @@
+io:
+  in_root:  /home/nomaco/data/data2/keypoints/how2sign_wb_detector
+  out_root: /home/nomaco/data/data2/keypoints/how2sign_wb_post
+  modes: [train, dev, test]
+  pattern: "*_kpts.npz"
+
+smoothing:
+  fps: 24                # mets 30 si tu as rendu à 30 fps
+  ema_center_alpha: 0.2
+  ema_scale_alpha: 0.2
+
+oneeuro:
+  min_cutoff_min: 0.2
+  min_cutoff_max: 1.5
+  beta: 0.0
+  d_cutoff: 1.0
+
+output:
+  suffix: "_post"
+  save_reprojected_px: false
+  skip_existing: true

@@ -1,0 +1,142 @@
+model:
+  target: spamo.t5_slt.FlanT5SLT
+  
+  params:     
+    lr: 6.0e-4
+    monitor: val/bleu4
+    model_name: google/flan-t5-xl
+    cache_dir: /home/nomaco/data/data3/models
+    inter_hidden: 768
+    input_size: 2048
+    spatiotemp_in: 798     # <-- AJOUT: dimension d'entrée du flux spatio-temporel
+    poses_config: true
+    beam_size: 5
+    max_frame_len: 512
+    max_txt_len: 64
+    frame_sample_rate: 1
+    prompt: "Translate the given sentence into {}."
+    tuning_type: lora
+    lora_r: 16
+    lora_alpha: 32
+    lora_dropout: 0.1
+    # fusion_mode: joint
+    fusion_mode: spatiotemporal
+    warm_up_steps: 1000
+    cross_modal_align: true
+    combined_loss: true
+    # alpha: 1.0
+    alpha: 0.07
+    use_in_context: true
+    num_in_context: 3
+
+lightning:
+  callback:
+    learning_rate_logger:
+      target: pytorch_lightning.callbacks.LearningRateMonitor
+      params:
+        logging_interval: step
+    # model_checkpoint:                      # <— AJOUT
+    #   target: pytorch_lightning.callbacks.ModelCheckpoint
+    #   params:
+    #     dirpath: logs/poses_finetune/checkpoints   # <— nouveau dossier
+    #     filename: "epoch{epoch}-step{step}-bleu4{val/bleu4:.3f}"
+    #     monitor: val/bleu4
+    #     mode: max
+    #     save_top_k: 3
+    #     save_last: true
+  logger:
+    wandb:                                  # <— AJOUT
+      target: pytorch_lightning.loggers.WandbLogger
+      params:
+        project: "slt"                      # adapte à ton projet
+        name: "poses_finetune"              # nom clair pour ce run
+        group: "phoenix14t"
+        tags: ["poses","flan-t5-xl","joint","confidence-weighting"]
+        # save_dir: logs/poses_finetune       # où sauvegarder les fichiers locaux de wandb
+        save_dir: logs/poses_only
+
+  trainer:
+    # default_root_dir: logs/poses_finetune  # <— nouveau root
+    default_root_dir: logs/poses_only
+    accumulate_grad_batches: 2
+    accelerator: gpu
+    devices: 1
+    max_epochs: 500
+    gradient_clip_val: 1.0
+    check_val_every_n_epoch: 1
+    precision: bf16
+
+data:
+  target: dataset.datamodule.DataModuleFromConfig
+  params:
+    batch_size: 2
+    num_workers: 0
+  
+    train:
+      target: dataset.p14t.Phoenix14T
+      params:
+        anno_root: ./preprocess/Phoenix14T
+        vid_root: /home/nomaco/data/Datasets/Phoenix14T
+        feat_root: /home/nomaco/data/data2/sl_datasets/vit_feat_Phoenix14T
+        mae_feat_root: /home/nomaco/data/data2/sl_datasets/mae_feat_Phoenix14T
+        poses_feat_root: /home/nomaco/data/data2/keypoints/rtmpose_wholebody_feats # <-- les NPZ
+        mode: train
+        # spatial: true
+        spatial: false
+        spatiotemporal: true
+        spatial_postfix: _s2wrapping
+        spatiotemporal_postfix: _overlap-8
+        poses_feat_postfix: _feat
+       # ---- AJOUTS pour pose:
+        pose_channels: ["xy","v","a"]
+        pose_add_conf: false                    # true => +K dims (conf)
+        pose_conf_key: "confidence"
+        pose_valid_key: "valid_mask"
+        pose_k: 133                    # nombre de keypoints
+        poses_config: true               # <-- AJOUT: si True, spatiotemp_in correspond aux features de pose
+        
+    validation:
+      target: dataset.p14t.Phoenix14T
+      params:
+        anno_root: ./preprocess/Phoenix14T
+        vid_root: /home/nomaco/data/Datasets/Phoenix14T
+        feat_root: /home/nomaco/data/data2/sl_datasets/vit_feat_Phoenix14T
+        mae_feat_root: /home/nomaco/data/data2/sl_datasets/mae_feat_Phoenix14T
+        poses_feat_root: /home/nomaco/data/data2/keypoints/rtmpose_wholebody_feats # <-- les NPZ
+        mode: dev
+        # spatial: true
+        spatial: false
+        spatiotemporal: true
+        spatial_postfix: _s2wrapping
+        spatiotemporal_postfix: _overlap-8
+        poses_feat_postfix: _feat
+       # ---- AJOUTS pour pose:
+        pose_channels: ["xy","v","a"]
+        pose_add_conf: false                    # true => +K dims (conf)
+        pose_conf_key: "confidence"
+        pose_valid_key: "valid_mask"
+        pose_k: 133                    # nombre de keypoints
+        poses_config: true               # <-- AJOUT: si True, spatiotemp_in correspond aux features de pose
+    
+    test:
+      target: dataset.p14t.Phoenix14T
+      params:
+        anno_root: ./preprocess/Phoenix14T
+        vid_root: /home/nomaco/data/Datasets/Phoenix14T
+        feat_root: /home/nomaco/data/data2/sl_datasets/vit_feat_Phoenix14T
+        mae_feat_root: /home/nomaco/data/data2/sl_datasets/mae_feat_Phoenix14T
+        poses_feat_root: /home/nomaco/data/data2/keypoints/rtmpose_wholebody_feats # <-- les NPZ
+        mode: test
+        # spatial: true
+        spatial: false
+        spatiotemporal: true
+        spatial_postfix: _s2wrapping
+        spatiotemporal_postfix: _overlap-8
+        poses_feat_postfix: _feat
+       # ---- AJOUTS pour pose:
+        pose_channels: ["xy","v","a"]
+        pose_add_conf: false                    # true => +K dims (conf)
+        pose_conf_key: "confidence"
+        pose_valid_key: "valid_mask"
+        pose_k: 133                    # nombre de keypoints
+        poses_config: true               # <-- AJOUT: si True, spatiotemp_in correspond aux features de pose

@@ -1,0 +1,14 @@
+model:
+  cfg_path: /home/nomaco/saad/SpaMo/configs/mmpose/rtmpose_wb256_identity.py
+  ckpt_path: /home/nomaco/saad/weights/mmpose/rtmpose-m_256x192_coco-wholebody.pth
+  device: cuda:0
+
+io:
+  vid_root: /home/nomaco/data/Datasets/How2Sign_frames          # <-- dossiers de frames
+  pose_inputs_dir: /home/nomaco/data/data2/poses/pose_inputs_How2Sign_256x192
+  out_dir: /home/nomaco/data/data2/keypoints/how2sign_wb_detector
+  modes: [train, dev, test]
+
+inference:
+  save_scores: true
+  skip_existing: true

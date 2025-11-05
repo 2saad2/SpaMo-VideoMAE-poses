@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs / sorties d'entraînement
+logs/
+wandb/
+outputs/
+*.log
+
+# Checkpoints & gros fichiers
+*.ckpt
+checkpoints/
+weights/
+*.pth
+*.pt
+
+# Données et features locales
+data/
+datasets/
+preprocess/
+**/Phoenix14T/
+**/How2Sign/
+**/CSL-Daily/
+**/bboxes/
+**/poses/
+**/keypoints/
+**/vit_feat_*/
+**/mae_feat_*/
+**/*.npy
+**/*.npz
+
+# OS
+.DS_Store
+Thumbs.db

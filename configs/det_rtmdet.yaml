@@ -1,0 +1,15 @@
+detector:
+  cfg_path: /home/nomaco/saad/SpaMo/checkpoints/rtmdet_s_8xb32-300e_coco.py
+  ckpt_path: /home/nomaco/saad/SpaMo/checkpoints/rtmdet_s_8xb32-300e_coco_20220905_161602-387a891e.pth
+  device: cuda:0
+  score_thr: 0.35
+  ema_alpha: 0.50
+  enlarge_scale: 1.30
+  keep_last_on_miss: false
+
+dataset:
+  anno_root: ./preprocess/Phoenix14T
+  vid_root: /home/nomaco/data/Datasets/Phoenix14T
+
+out_dir: /home/nomaco/data/data2/bboxes
+modes: [train, dev, test]
